@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hair Extension Inventory</title>
+<script>
+// =============================================
+// 👇 填入你的 Supabase 信息（第三步获取）
+const SUPABASE_URL = 'https://yzfrimmkrecjlekjbef.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl6ZnJpbW1ranJlY2psZWtqYmVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkxMjc1MzUsImV4cCI6MjA5NDcwMzUzNX0.vDt4gNTOVE23tE8taaUNdYfwE7pULIUJnBOSUPHnhLo';
+// =============================================
+</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:1.5rem}
+.wrap{max-width:1200px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 0 1rem;border-bottom:1px solid #e5e5e2;margin-bottom:1rem;flex-wrap:wrap;gap:10px}
+.ptitle{font-size:18px;font-weight:600}
+.sync-badge{font-size:11px;padding:3px 10px;border-radius:20px;margin-left:10px;font-weight:500}
+.sync-ok{background:#dcfce7;color:#16a34a}
+.sync-loading{background:#fef3c7;color:#d97706}
+.sync-err{background:#fef2f2;color:#dc2626}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.stat{background:#fff;border-radius:10px;padding:.9rem 1rem;border:1px solid #e5e5e2}
+.slabel{font-size:11px;color:#888;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.sval{font-size:22px;font-weight:600}
+.sval.warn{color:#dc2626}
+.alert-box{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 14px;font-size:12px;color:#dc2626;margin-bottom:.9rem;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:.9rem;align-items:center}
+.controls input,.controls select{font-size:12px;padding:5px 9px;border-radius:8px;border:1px solid #d5d5d0;background:#fff;color:#1a1a1a;height:32px}
+.btn{font-size:12px;padding:5px 12px;border-radius:8px;border:1px solid #d5d5d0;background:#fff;color:#1a1a1a;cursor:pointer;height:32px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn:hover{background:#f0f0ed}
+.btn.prim{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.btn.prim:hover{background:#333}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tab-bar{display:flex;gap:4px;margin-bottom:.9rem;flex-wrap:wrap}
+.tab{font-size:12px;padding:4px 13px;border-radius:8px;border:1px solid transparent;cursor:pointer;color:#888;background:transparent}
+.tab.on{background:#fff;border-color:#d5d5d0;color:#1a1a1a;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden;border:1px solid #e5e5e2}
+thead th{font-size:10px;font-weight:600;color:#888;text-align:left;padding:8px 9px;border-bottom:1px solid #e5e5e2;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;background:#fafaf8}
+tbody tr{border-bottom:1px solid #f0f0ed}
+tbody tr:hover{background:#fafaf8}
+tbody td{padding:8px 9px;vertical-align:middle}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+.b-ok{background:#dcfce7;color:#16a34a}
+.b-low{background:#fef3c7;color:#d97706}
+.b-out{background:#fef2f2;color:#dc2626}
+.chip{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;background:#f0f0ed;color:#666;border:1px solid #e5e5e2;white-space:nowrap}
+.modal-bd{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border-radius:14px;padding:1.5rem;width:400px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:1.1rem}
+.frow{margin-bottom:.9rem}
+.frow label{display:block;font-size:11px;color:#888;margin-bottom:4px;font-weight:500}
+.frow input,.frow select{width:100%;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid #d5d5d0;background:#fff;color:#1a1a1a}
+.factions{display:flex;gap:7px;justify-content:flex-end;margin-top:1.1rem}
+.hrow{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid #f0f0ed;font-size:12px;background:#fff;flex-wrap:wrap}
+.ht{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.ht-s{background:#fef2f2;color:#dc2626}
+.ht-p{background:#dcfce7;color:#16a34a}
+.empty{text-align:center;padding:2.5rem;color:#aaa;font-size:13px;background:#fff;border-radius:10px;border:1px solid #e5e5e2}
+.hist-wrap{background:#fff;border-radius:10px;border:1px solid #e5e5e2;overflow:hidden}
+.changed{font-size:10px;color:#aaa;white-space:nowrap}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar">
+  <span class="ptitle">💇 Hair Extension Inventory
+    <span id="syncbadge" class="sync-badge sync-loading">⏳ Connecting...</span>
+  </span>
+  <div style="display:flex;gap:7px;flex-wrap:wrap">
+    <button class="btn" id="btnRefresh" onclick="loadAll()">🔄 Refresh</button>
+    <button class="btn" id="btnSale" onclick="openModal('sale')" disabled>− Sale</button>
+    <button class="btn prim" id="btnPurchase" onclick="openModal('purchase')" disabled>+ Purchase</button>
+  </div>
+</div>
+
+<div class="stats" id="stats"><div class="stat" style="grid-column:1/-1;text-align:center;color:#aaa;font-size:13px">Loading data from cloud...</div></div>
+<div id="alertzone"></div>
+
+<div class="tab-bar">
+  <button class="tab on" onclick="switchTab('inv',this)">Inventory</button>
+  <button class="tab" onclick="switchTab('hist',this)">Transaction history</button>
+</div>
+
+<div id="tab-inv">
+  <div class="controls">
+    <input type="text" id="srch" placeholder="Search..." oninput="render()" style="width:160px">
+    <select id="ftype" onchange="render()"><option value="">All types</option></select>
+    <select id="fcolor" onchange="render()"><option value="">All colors</option></select>
+    <select id="flen" onchange="render()"><option value="">All lengths</option></select>
+    <select id="fstat" onchange="render()">
+      <option value="">All stock</option>
+      <option value="low">⚠ Low / out (≤5)</option>
+      <option value="ok">✓ In stock</option>
+    </select>
+  </div>
+  <table>
+    <thead><tr>
+      <th>Product</th><th>Type</th><th>Color</th><th>Length</th><th>Weight</th>
+      <th>Price</th><th>Stock</th><th>Status</th><th>Last changed</th><th>Quick</th>
+    </tr></thead>
+    <tbody id="ptable"></tbody>
+  </table>
+  <div id="einv" class="empty" style="display:none">No products match</div>
+</div>
+
+<div id="tab-hist" style="display:none">
+  <div id="hlist" class="hist-wrap"></div>
+  <div id="ehist" class="empty" style="display:none">No transactions yet</div>
+</div>
+</div>
+<div id="modal" style="display:none"></div>
+
+<script>
+const LOW = 5;
+let products = [];
+let transactions = [];
+
+// ── Supabase helpers ──────────────────────────────────────
+async function sb(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': options.prefer || '',
+      ...options.headers
+    },
+    method: options.method || 'GET',
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+async function loadAll() {
+  setSyncBadge('loading');
+  try {
+    products = await sb('products?order=id.asc&select=*');
+    transactions = await sb('transactions?order=created_at.desc&limit=200&select=*,products(name)');
+    setSyncBadge('ok');
+    document.getElementById('btnSale').disabled = false;
+    document.getElementById('btnPurchase').disabled = false;
+    render();
+  } catch(e) {
+    setSyncBadge('err');
+    console.error(e);
+  }
+}
+
+function setSyncBadge(state) {
+  const b = document.getElementById('syncbadge');
+  b.className = 'sync-badge';
+  if(state === 'ok') { b.classList.add('sync-ok'); b.textContent = '✓ Live'; }
+  else if(state === 'loading') { b.classList.add('sync-loading'); b.textContent = '⏳ Syncing...'; }
+  else { b.classList.add('sync-err'); b.textContent = '✗ Offline'; }
+}
+
+// ── Render ─────────────────────────────────────────────────
+function status(s){ return s===0?'out':s<=LOW?'low':'ok'; }
+
+function updateFilters(){
+  const types=[...new Set(products.map(p=>p.type))].filter(Boolean);
+  const colors=[...new Set(products.map(p=>p.color))].filter(Boolean);
+  const lengths=[...new Set(products.map(p=>p.length))].filter(Boolean).sort((a,b)=>parseInt(a)-parseInt(b));
+  const ft=document.getElementById('ftype'),fc=document.getElementById('fcolor'),fl=document.getElementById('flen');
+  const tv=ft.value,cv=fc.value,lv=fl.value;
+  ft.innerHTML='<option value="">All types</option>'+types.map(t=>`<option ${t===tv?'selected':''} value="${t}">${t}</option>`).join('');
+  fc.innerHTML='<option value="">All colors</option>'+colors.map(c=>`<option ${c===cv?'selected':''} value="${c}">${c}</option>`).join('');
+  fl.innerHTML='<option value="">All lengths</option>'+lengths.map(l=>`<option ${l===lv?'selected':''} value="${l}">${l}</option>`).join('');
+}
+
+function renderStats(){
+  const total=products.reduce((a,p)=>a+p.stock,0);
+  const alerts=products.filter(p=>status(p.stock)!=='ok').length;
+  const val=products.reduce((a,p)=>a+p.stock*p.price,0);
+  const sold=transactions.filter(t=>t.type==='sale').reduce((a,t)=>a+t.qty,0);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="slabel">Total SKUs</div><div class="sval">${products.length}</div></div>
+    <div class="stat"><div class="slabel">Units in stock</div><div class="sval">${total}</div></div>
+    <div class="stat"><div class="slabel">Need restock (≤${LOW})</div><div class="sval ${alerts?'warn':''}">${alerts}</div></div>
+    <div class="stat"><div class="slabel">Total units sold</div><div class="sval">${sold}</div></div>`;
+}
+
+function renderAlerts(){
+  const z=document.getElementById('alertzone');
+  const alerts=products.filter(p=>status(p.stock)!=='ok');
+  if(!alerts.length){z.innerHTML='';return;}
+  const out=alerts.filter(p=>p.stock===0);
+  const low=alerts.filter(p=>p.stock>0&&p.stock<=LOW);
+  let msg='';
+  if(out.length) msg+=`<strong>${out.length} out of stock:</strong> ${out.map(p=>p.name).join(' · ')}`;
+  if(low.length) msg+=(msg?'<br>':'')+`<strong>${low.length} low stock (≤${LOW}):</strong> ${low.map(p=>`${p.name} (${p.stock} left)`).join(' · ')}`;
+  z.innerHTML=`<div class="alert-box">⚠️ <span>${msg}</span></div>`;
+}
+
+function render(){
+  if(!products.length) return;
+  updateFilters(); renderStats(); renderAlerts();
+  const s=document.getElementById('srch').value.toLowerCase();
+  const ft=document.getElementById('ftype').value;
+  const fc=document.getElementById('fcolor').value;
+  const fl=document.getElementById('flen').value;
+  const fs=document.getElementById('fstat').value;
+  let filtered=products.filter(p=>{
+    if(s&&!`${p.name} ${p.color} ${p.type} ${p.weight||''}`.toLowerCase().includes(s))return false;
+    if(ft&&p.type!==ft)return false;
+    if(fc&&p.color!==fc)return false;
+    if(fl&&p.length!==fl)return false;
+    if(fs==='low'&&status(p.stock)==='ok')return false;
+    if(fs==='ok'&&status(p.stock)!=='ok')return false;
+    return true;
+  });
+  const tb=document.getElementById('ptable');
+  tb.innerHTML=filtered.map(p=>{
+    const st=status(p.stock);
+    const badge=st==='ok'?'<span class="badge b-ok">In stock</span>':st==='low'?`<span class="badge b-low">Low ≤${LOW}</span>`:'<span class="badge b-out">Out of stock</span>';
+    const changed=p.changed_at?`<span class="changed">${new Date(p.changed_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</span>`:`<span class="changed" style="color:#ddd">—</span>`;
+    return `<tr>
+      <td style="font-weight:500;max-width:170px">${p.name}</td>
+      <td><span class="chip">${p.type||''}</span></td>
+      <td>${p.color||''}</td>
+      <td>${p.length||''}</td>
+      <td style="color:#888">${p.weight||''}</td>
+      <td>$${Number(p.price).toFixed(2)}</td>
+      <td style="font-weight:600">${p.stock}</td>
+      <td>${badge}</td>
+      <td>${changed}</td>
+      <td style="white-space:nowrap">
+        <button class="btn" onclick="quickRecord(${p.id},'sale')" style="padding:3px 8px" title="Sell 1">−</button>
+        <button class="btn" onclick="quickRecord(${p.id},'purchase')" style="padding:3px 8px" title="Restock 1">+</button>
+      </td>
+    </tr>`;
+  }).join('');
+  document.getElementById('einv').style.display=filtered.length?'none':'block';
+
+  const hl=document.getElementById('hlist');
+  if(transactions.length){
+    hl.innerHTML=transactions.map(t=>{
+      const pname=t.products?.name||'—';
+      const dt=new Date(t.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      return `<div class="hrow">
+        <span class="ht ${t.type==='sale'?'ht-s':'ht-p'}">${t.type==='sale'?'Sale':'Purchase'}</span>
+        <span style="flex:1;min-width:120px">${pname}</span>
+        <span style="color:#888">${t.type==='sale'?'−':'+'}${t.qty}</span>
+        <span style="color:#888;min-width:70px;text-align:right">$${(t.price*t.qty).toFixed(2)}</span>
+        <span style="color:#aaa;font-size:11px;min-width:100px;text-align:right">${dt}</span>
+      </div>`;
+    }).join('');
+    hl.style.display='block';
+  }
+  document.getElementById('ehist').style.display=transactions.length?'none':'block';
+  if(!transactions.length) hl.style.display='none';
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('tab-inv').style.display=tab==='inv'?'':'none';
+  document.getElementById('tab-hist').style.display=tab==='hist'?'':'none';
+}
+
+// ── Quick +/- ─────────────────────────────────────────────
+async function quickRecord(pid, type){
+  const p = products.find(x=>x.id===pid);
+  if(!p) return;
+  if(type==='sale'&&p.stock<=0){alert('Out of stock!');return;}
+  const newStock = p.stock + (type==='sale'?-1:1);
+  try {
+    setSyncBadge('loading');
+    await sb(`products?id=eq.${pid}`, {
+      method:'PATCH',
+      prefer:'return=minimal',
+      body:{ stock: newStock, changed_at: new Date().toISOString() }
+    });
+    await sb('transactions', {
+      method:'POST',
+      prefer:'return=minimal',
+      body:{ type, product_id: pid, qty: 1, price: p.price }
+    });
+    await loadAll();
+  } catch(e) { setSyncBadge('err'); alert('Save failed: '+e.message); }
+}
+
+// ── Modal record ──────────────────────────────────────────
+function openModal(type){
+  const opts=products.map(p=>`<option value="${p.id}">${p.name} (stock: ${p.stock})</option>`).join('');
+  document.getElementById('modal').style.display='flex';
+  document.getElementById('modal').innerHTML=`<div class="modal-bd" onclick="closeModal(event)"><div class="modal">
+    <h3>${type==='sale'?'− Record sale':'+ Record purchase'}</h3>
+    <div class="frow"><label>Product</label><select id="mpid">${opts}</select></div>
+    <div class="frow"><label>Quantity</label><input id="mqty" type="number" min="1" step="1" value="1"></div>
+    <div class="frow"><label>Unit price ($)</label><input id="mpr" type="number" min="0" step="0.01"></div>
+    <div class="factions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn prim" onclick="doRecord('${type}')">Save</button>
+    </div>
+  </div></div>`;
+  const sel=document.getElementById('mpid');
+  const setPrice=()=>{const p=products.find(x=>x.id===parseInt(sel.value));if(p)document.getElementById('mpr').value=Number(p.price).toFixed(2);};
+  setPrice(); sel.addEventListener('change',setPrice);
+}
+
+function closeModal(e){
+  if(!e||e.target.classList.contains('modal-bd'))document.getElementById('modal').style.display='none';
+}
+
+async function doRecord(type){
+  const pid=parseInt(document.getElementById('mpid').value);
+  const qty=parseInt(document.getElementById('mqty').value)||1;
+  const price=parseFloat(document.getElementById('mpr').value)||0;
+  const p=products.find(x=>x.id===pid);
+  if(!p)return;
+  if(type==='sale'&&p.stock<qty){alert(`Only ${p.stock} in stock.`);return;}
+  const newStock=p.stock+(type==='sale'?-qty:qty);
+  try {
+    setSyncBadge('loading');
+    await sb(`products?id=eq.${pid}`,{
+      method:'PATCH', prefer:'return=minimal',
+      body:{ stock: newStock, changed_at: new Date().toISOString() }
+    });
+    await sb('transactions',{
+      method:'POST', prefer:'return=minimal',
+      body:{ type, product_id: pid, qty, price }
+    });
+    closeModal();
+    await loadAll();
+  } catch(e) { setSyncBadge('err'); alert('Save failed: '+e.message); }
+}
+
+// ── Auto-refresh every 30 seconds ────────────────────────
+loadAll();
+setInterval(loadAll, 30000);
+</script>
+</body>
+</html>
